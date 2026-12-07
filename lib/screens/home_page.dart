@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'courses_page.dart';
 import 'profile_page.dart';
 import 'login_page.dart';
 import 'settings_page.dart';
 import 'about_page.dart';
 import 'multimedia_page.dart';
+import 'tasks_page.dart';
 
 class _Rubrique {
   final String titre;
@@ -21,6 +23,24 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   bool notificationsEnabled = true;
+  String _userName = 'Chargement...';
+  String _userEmail = 'Chargement...';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserInfo();
+  }
+
+  void _loadUserInfo() {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user != null) {
+      setState(() {
+        _userName = user.userMetadata?['full_name']?.toString() ?? 'Utilisateur';
+        _userEmail = user.email ?? 'Email non disponible';
+      });
+    }
+  }
 
   static const _rubriques = [
     _Rubrique('Mes cours', Icons.menu_book),
@@ -61,8 +81,8 @@ class _HomePageState extends State<HomePage> {
           children: [
             UserAccountsDrawerHeader(
               decoration: BoxDecoration(color: colors.primary),
-              accountName: const Text('Étudiant EMSI'),
-              accountEmail: const Text('etudiant@emsi.ma'),
+              accountName: Text(_userName),
+              accountEmail: Text(_userEmail),
               currentAccountPicture: CircleAvatar(
                 backgroundColor: colors.onPrimary,
                 child: Icon(Icons.person, color: colors.primary),
@@ -96,6 +116,19 @@ class _HomePageState extends State<HomePage> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => const ProfilePage(),
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.task_alt),
+              title: const Text('Mes tâches'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const TasksPage(),
                   ),
                 );
               },
@@ -153,15 +186,9 @@ class _HomePageState extends State<HomePage> {
             ListTile(
               leading: const Icon(Icons.logout),
               title: const Text('Déconnexion'),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const LoginPage(),
-                  ),
-                  (route) => false,
-                );
+                await Supabase.instance.client.auth.signOut();
               },
             ),
           ],
@@ -239,6 +266,14 @@ class _HomePageState extends State<HomePage> {
                                       MaterialPageRoute(
                                         builder: (context) =>
                                             const ProfilePage(),
+                                      ),
+                                    );
+                                  } else if (r.titre == 'Mes tâches') {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const TasksPage(),
                                       ),
                                     );
                                   } else {

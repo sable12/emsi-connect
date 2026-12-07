@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/login_page.dart';
+import 'screens/home_page.dart';
 // Supprime les imports suivants si ces fichiers n'existent pas encore.
 // ignore: unused_import
 import 'screens/register_page.dart';
-// ignore: unused_import
-import 'screens/home_page.dart';
 // ignore: unused_import
 import 'screens/profile_page.dart';
 // ignore: unused_import
 import 'screens/courses_page.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Supabase.initialize(
+    url: 'insert_here', // Replace with your Supabase Project URL
+    anonKey: 'insert_here', // Replace with your Supabase Anon Key
+  );
+
   runApp(const MyApp());
 }
 
@@ -43,7 +50,26 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const LoginPage(), // ou RegisterPage() pour tester l'inscription
+      home: StreamBuilder<AuthState>(
+        stream: Supabase.instance.client.auth.onAuthStateChange,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Scaffold(
+              body: Center(
+                child: Text('Erreur d\'authentification'),
+              ),
+            );
+          }
+
+          final session = Supabase.instance.client.auth.currentSession;
+
+          if (session != null) {
+            return const HomePage();
+          }
+
+          return const LoginPage();
+        },
+      ),
     );
   }
 }

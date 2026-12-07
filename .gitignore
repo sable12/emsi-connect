@@ -46,3 +46,16 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.env
+secrets/
+config.secrets.json
+
+
+# Claude local config (may contain secrets)
+.claude/settings.local.json
+.claude.json.local

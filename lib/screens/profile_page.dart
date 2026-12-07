@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'student_details_page.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -9,9 +10,27 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  String _studentName = 'Ilyass Mahfouf';
+  String _studentName = 'Chargement...';
+  String _studentEmail = 'Chargement...';
   final String _program =
       'Ingénierie informatique & réseaux spécialisé en 2DSI';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserInfo();
+  }
+
+  void _loadUserInfo() {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user != null) {
+      setState(() {
+        _studentName =
+            user.userMetadata?['full_name']?.toString() ?? 'Utilisateur';
+        _studentEmail = user.email ?? 'Email non disponible';
+      });
+    }
+  }
 
   void _showEditNameDialog() {
     final controller = TextEditingController(text: _studentName);
@@ -167,9 +186,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     const Icon(Icons.email, color: Colors.purple),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: const Text(
-                        'Email : ilyassmahfouf@gmail.com',
-                        style: TextStyle(fontSize: 16),
+                      child: Text(
+                        'Email : $_studentEmail',
+                        style: const TextStyle(fontSize: 16),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
